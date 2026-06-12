@@ -86,9 +86,17 @@
   @keyframes cd{0%{transform:scale(2.4);opacity:0}30%{opacity:1}100%{transform:scale(.6);opacity:0}}
 
   /* ---------- Overlays (setup / winner) ---------- */
-  .overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;
+  .overlay{position:fixed;inset:0;z-index:30;display:grid;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px;
     background:radial-gradient(ellipse at 50% 0%,rgba(0,96,162,.45),rgba(2,21,38,.92) 70%)}
+  .overlay .box{margin:auto}   /* grid+margin:auto → 화면보다 길면 스크롤, 짧으면 중앙(모바일 잘림 방지) */
   .overlay.hidden{display:none}
+  /* 모바일·낮은 화면: 설정창을 더 컴팩트하게 */
+  @media (max-width:600px),(max-height:780px){
+    #setup .box{padding:20px 18px 18px}
+    #names{height:130px}
+    .opts{gap:12px}
+    #setup h2{font-size:22px}
+  }
 
   /* setup */
   #setup .box{width:min(560px,94vw);padding:30px 30px 26px}
