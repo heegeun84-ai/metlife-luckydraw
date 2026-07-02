@@ -37,23 +37,24 @@
     backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
 
   /* ---------- HUD: TOP-3 podium (left, enlarged) ---------- */
-  #podium{position:fixed;top:84px;left:24px;z-index:18;
-    width:300px;display:none;flex-direction:column;gap:11px}
+  #podium{position:fixed;top:70px;left:24px;z-index:18;
+    width:360px;display:none;flex-direction:column;gap:7px;
+    max-height:calc(100vh - 90px);overflow:hidden}
   #podium .podTitle{font-size:12px;letter-spacing:3px;color:var(--gold-bright);font-weight:700;
     margin-bottom:2px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-  .pod{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;
+  /* all rows identical width & height — generous room for 지점명_이름 */
+  .pod{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;height:46px;box-sizing:border-box;
     background:var(--panel);border:1px solid var(--panel-line);backdrop-filter:blur(8px);
-    box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .25s,background .25s;transform-origin:left center}
-  .pod .medal{font-size:34px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .pod .dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 8px rgba(0,0,0,.45)}
-  .pod .nm{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:22px}
-  .pod .pct{font-size:13px;color:#9cc6e6;font-weight:700;flex:none}
-  .pod.p1{transform:scale(1.16);background:rgba(244,201,93,.20);border-color:rgba(244,201,93,.65)}
-  .pod.p1 .medal{font-size:42px}
-  .pod.p1 .nm{font-size:34px;background:linear-gradient(135deg,#fff 35%,var(--gold-bright));
+    box-shadow:0 10px 30px rgba(0,0,0,.5);transition:background .25s}
+  .pod .medal{font-size:26px;flex:none;width:34px;text-align:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .pod .rankNum{font-size:20px;font-weight:800;color:var(--gold-bright);flex:none;
+    width:34px;text-align:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .pod .dot{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 8px rgba(0,0,0,.45)}
+  .pod .nm{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+  /* 1st place keeps a gold highlight but the SAME size as the rest */
+  .pod.p1{background:rgba(244,201,93,.20);border-color:rgba(244,201,93,.65)}
+  .pod.p1 .nm{background:linear-gradient(135deg,#fff 35%,var(--gold-bright));
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .pod.p2{transform:scale(1.02)} .pod.p2 .nm{font-size:25px}
-  .pod.p3{transform:scale(0.93);opacity:.92} .pod.p3 .nm{font-size:21px}
 
   /* ---------- Commentary ticker ---------- */
   #ticker{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:18;
@@ -170,9 +171,8 @@
   <span class="sp-ico">🏃 속도</span>
   <div class="styleBtns" id="speedBtnsRace">
     <button data-sp="0.5">0.5×</button>
-    <button data-sp="0.75">0.75×</button>
     <button data-sp="1">1×</button>
-    <button data-sp="1.25">1.25×</button>
+    <button data-sp="1.5">1.5×</button>
     <button data-sp="2">2×</button>
   </div>
   <span id="slowTag">◀◀ SLOW</span>
@@ -231,9 +231,8 @@
       <span class="lbl">⏱ 레이스 속도 <small>레이스 중에도 조절 가능 (↑↓ 키)</small></span>
       <div class="styleBtns" id="speedBtns">
         <button data-sp="0.5">0.5×</button>
-        <button data-sp="0.75">0.75×</button>
         <button data-sp="1">1×</button>
-        <button data-sp="1.25">1.25×</button>
+        <button data-sp="1.5">1.5×</button>
         <button data-sp="2">2×</button>
       </div>
     </div>
@@ -1318,14 +1317,14 @@ function loop(t){
 /* ---------------- Leaderboard ---------------- */
 const MEDALS=['🥇','🥈','🥉'];
 function updateLeaderboard(){
-  const top=[...marbles].sort((a,b)=>b.y-a.y).slice(0,3);
+  const top=[...marbles].sort((a,b)=>b.y-a.y).slice(0,10);
   $('podList').innerHTML=top.map((m,i)=>{
-    const pct=Math.max(0,Math.min(100,Math.round((m.y/goalY)*100)));
+    const badge = i<3 ? `<span class="medal">${MEDALS[i]}</span>`
+                      : `<span class="rankNum">${i+1}</span>`;
     return `<div class="pod p${i+1}">
-      <span class="medal">${MEDALS[i]}</span>
+      ${badge}
       <span class="dot" style="background:${m.color}"></span>
-      <span class="nm">${esc(m.name)}</span>
-      <span class="pct">${pct}%</span></div>`;
+      <span class="nm">${esc(m.name)}</span></div>`;
   }).join('');
 }
 
@@ -1494,7 +1493,7 @@ $('optNames').onchange=e=>{ showNames=e.target.checked && marbles.length<=80; };
 $('optCam').onchange=e=>{ camOn=e.target.checked; };
 
 /* speed control — 프리셋 버튼(설정창·레이스 중 공통, 하나의 userSpeed) */
-const SPEEDS=[0.5,0.75,1,1.25,2];
+const SPEEDS=[0.5,1,1.5,2];
 function setSpeed(v){
   userSpeed = SPEEDS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a, SPEEDS[0]);  // 허용값으로 스냅
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('sel', +b.dataset.sp===userSpeed));
